@@ -130,7 +130,7 @@ export const PrintCVModal: React.FC<PrintCVModalProps> = ({
                 Technical Expertise
               </h2>
               <div className="flex flex-wrap gap-1.5">
-                {profile.codingSkills.map((s, i) => (
+                {(profile.skills && profile.skills.length > 0 ? profile.skills : profile.codingSkills).map((s, i) => (
                   <span
                     key={i}
                     className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-[11px] font-medium"

@@ -42,6 +42,15 @@ export interface EducationItem {
 export interface SkillItem {
   name: string;
   percentage: number;
+  level?: string;
+}
+
+export function getSkillLevel(percentage: number): string {
+  if (percentage >= 95) return 'Master';
+  if (percentage >= 90) return 'Expert';
+  if (percentage >= 80) return 'Advanced';
+  if (percentage >= 70) return 'Proficient';
+  return 'Intermediate';
 }
 
 export interface ProfileData {
@@ -65,6 +74,7 @@ export interface ProfileData {
   };
   experiences: ExperienceItem[];
   educations: EducationItem[];
+  skills: SkillItem[];
   codingSkills: SkillItem[];
   designSkills: SkillItem[];
   languages: { language: string; level: string; percent: number }[];
@@ -72,15 +82,15 @@ export interface ProfileData {
 }
 
 export const initialProfileData: ProfileData = {
-  fullName: 'Ryan Davis',
+  fullName: 'Idris O. Ahmed',
   roles: ['Lead Frontend Engineer', 'UI/UX Product Designer', 'Creative Developer'],
   bioSummary:
     'Passionate engineer and designer with 10+ years crafting digital products that blend architectural rigor with intuitive aesthetics.',
   bioLong:
-    'Hello! I am Ryan Davis, a versatile product designer and senior web engineer based in San Francisco. I specialize in building responsive web applications, modern design systems, and delightful digital experiences. Over the past decade, I have collaborated with venture-backed startups and design agencies worldwide to take ideas from whiteboard concepts into high-performing production products.',
+    'Hello! I am Idris O. Ahmed, a versatile product designer and senior web engineer based in San Francisco. I specialize in building responsive web applications, modern design systems, and delightful digital experiences. Over the past decade, I have collaborated with venture-backed startups and design agencies worldwide to take ideas from whiteboard concepts into high-performing production products.',
   avatarUrl: '/src/assets/images/hero_portrait_ryan_1793838037483.jpg',
   bannerUrl: '/src/assets/images/profile_banner_bg_1793838037802.jpg',
-  email: 'ryan.davis@example.com',
+  email: 'idris.o.ahmed@example.com',
   phone: '+1 (415) 890-2415',
   location: 'San Francisco, CA, USA',
   freelanceStatus: 'Available for Q2 Projects',
@@ -144,6 +154,16 @@ export const initialProfileData: ProfileData = {
         'Specialized in Interaction Design, Usability Benchmarking, and Information Architecture.',
     },
   ],
+  skills: [
+    { name: 'TypeScript & React 19', percentage: 96, level: 'Master' },
+    { name: 'Tailwind CSS & UI Systems', percentage: 98, level: 'Master' },
+    { name: 'Next.js & Full-Stack Node', percentage: 92, level: 'Expert' },
+    { name: 'Figma & Design Systems', percentage: 94, level: 'Expert' },
+    { name: 'UI/UX & Wireframing', percentage: 90, level: 'Expert' },
+    { name: 'Motion & Micro-Interactions', percentage: 86, level: 'Advanced' },
+    { name: 'PostgreSQL & Cloud Infrastructure', percentage: 82, level: 'Advanced' },
+    { name: 'Performance & Core Web Vitals', percentage: 91, level: 'Expert' },
+  ],
   codingSkills: [
     { name: 'TypeScript & JavaScript (ESNext)', percentage: 95 },
     { name: 'React 19, Next.js & Vite', percentage: 94 },
@@ -172,6 +192,113 @@ export const initialProfileData: ProfileData = {
     'Motion & Transitions',
     'Cross-Browser Optimization',
   ],
+};
+
+export type AppLanguage = 'en' | 'fr';
+
+export const localizedProfiles: Record<AppLanguage, ProfileData> = {
+  en: initialProfileData,
+  fr: {
+    ...initialProfileData,
+    roles: ['Architecte Frontend Principal', 'Designer Produit UI/UX', 'Développeur Créatif'],
+    bioSummary:
+      'Ingénieur et designer passionné avec plus de 10 ans d’expérience dans la création de produits numériques alliant rigueur architecturale et esthétique intuitive.',
+    bioLong:
+      'Bonjour ! Je suis Idris O. Ahmed, designer produit polyvalent et ingénieur web senior basé à San Francisco. Je suis spécialisé dans la création d’applications web réactives, de systèmes de design modernes et d’expériences numériques soignées. Depuis plus de dix ans, j’accompagne des startups et des agences internationales de la phase de conception jusqu’à la mise en production.',
+    location: 'San Francisco, CA, États-Unis',
+    freelanceStatus: 'Disponible pour T2',
+    residence: 'États-Unis',
+    experiences: [
+      {
+        id: 'exp-1',
+        period: '2023 - Présent',
+        role: 'Architecte Frontend Principal',
+        company: 'TechFlow Systems · San Francisco',
+        description:
+          'Pilotage de la refonte frontend d’une plateforme de télémétrie d’entreprise sous React, TypeScript et micro-frontends, réduisant le temps de chargement initial de 42 %.',
+      },
+      {
+        id: 'exp-2',
+        period: '2020 - 2023',
+        role: 'Ingénieur UI/UX Senior',
+        company: 'Aura Digital Labs · New York',
+        description:
+          'Conception d’expériences numériques à forte conversion, de bibliothèques de composants accessibles et d’outils interactifs utilisés par plus de 350 000 créateurs par mois.',
+      },
+      {
+        id: 'exp-3',
+        period: '2017 - 2020',
+        role: 'Développeur Full-Stack',
+        company: 'Vanguard Media Group · Boston',
+        description:
+          'Développement de portails e-commerce et médias sur mesure pour des marques internationales, incluant paiements sécurisés, pipelines CMS et animations WebGL.',
+      },
+    ],
+    educations: [
+      {
+        id: 'edu-1',
+        period: '2015 - 2017',
+        degree: 'Master of Science en Génie Logiciel',
+        institution: 'Université Stanford',
+        description:
+          'Spécialisation en Interaction Homme-Machine (IHM), systèmes web distribués et design computationnel. Diplômé avec mention.',
+      },
+      {
+        id: 'edu-2',
+        period: '2011 - 2015',
+        degree: 'Licence en Sciences Informatiques',
+        institution: 'Université de Californie à Berkeley',
+        description:
+          'Liste d’honneur du Doyen. Président de la société universitaire de développement web et design. Double mineure en Arts Visuels et Sciences Cognitives.',
+      },
+      {
+        id: 'edu-3',
+        period: '2019',
+        degree: 'Certification UX Master (NN/g)',
+        institution: 'Nielsen Norman Group',
+        description:
+          'Spécialisation en design d’interaction, évaluation d’utilisabilité et architecture de l’information.',
+      },
+    ],
+    skills: [
+      { name: 'TypeScript & React 19', percentage: 96, level: 'Maître' },
+      { name: 'Tailwind CSS & Systèmes UI', percentage: 98, level: 'Maître' },
+      { name: 'Next.js & Node Full-Stack', percentage: 92, level: 'Expert' },
+      { name: 'Figma & Design Systems', percentage: 94, level: 'Expert' },
+      { name: 'UI/UX & Maquettage', percentage: 90, level: 'Expert' },
+      { name: 'Motion & Micro-Interactions', percentage: 86, level: 'Avancé' },
+      { name: 'PostgreSQL & Cloud', percentage: 82, level: 'Avancé' },
+      { name: 'Performance & Core Web Vitals', percentage: 91, level: 'Expert' },
+    ],
+    codingSkills: [
+      { name: 'TypeScript & JavaScript (ESNext)', percentage: 95 },
+      { name: 'React 19, Next.js & Vite', percentage: 94 },
+      { name: 'Tailwind CSS & Design Tokens', percentage: 98 },
+      { name: 'Node.js, Express & REST/GraphQL', percentage: 88 },
+      { name: 'PostgreSQL & Infrastructure Cloud', percentage: 82 },
+    ],
+    designSkills: [
+      { name: 'Figma & Design Systems', percentage: 96 },
+      { name: 'UI/UX & Maquettage', percentage: 92 },
+      { name: 'Motion & Micro-Interactions', percentage: 86 },
+      { name: 'Prototypage Rapide', percentage: 90 },
+    ],
+    languages: [
+      { language: 'Anglais', level: 'Langue maternelle', percent: 100 },
+      { language: 'Français', level: 'Courant professionnel', percent: 85 },
+      { language: 'Allemand', level: 'Professionnel', percent: 80 },
+    ],
+    knowledge: [
+      'Architecture Design Systems',
+      'Typographie Fluide & Responsive',
+      'Accessibilité WCAG AA',
+      'Performance & Core Web Vitals',
+      'APIs REST & GraphQL',
+      'Développement Piloté par les Tests',
+      'Motion & Transitions',
+      'Optimisation Multi-Navigateurs',
+    ],
+  },
 };
 
 export const sampleProjects: ProjectItem[] = [
@@ -321,21 +448,21 @@ export const sampleBlogPosts: BlogPost[] = [
 export const sampleTestimonials = [
   {
     quote:
-      'Ryan is an exceptional hybrid engineer. He rebuilt our core dashboard ahead of schedule with flawless aesthetic taste and clean, scalable code. Our users immediately commented on how smooth the new version feels.',
+      'Idris is an exceptional hybrid engineer. He rebuilt our core dashboard ahead of schedule with flawless aesthetic taste and clean, scalable code. Our users immediately commented on how smooth the new version feels.',
     name: 'Elena Rostova',
     role: 'VP of Product at Horizon Capital',
     avatar: 'ER',
   },
   {
     quote:
-      'Working with Ryan was transformative for our brand. He has that rare ability to translate high-level product strategy into pixel-perfect, accessible web software that converts.',
+      'Working with Idris was transformative for our brand. He has that rare ability to translate high-level product strategy into pixel-perfect, accessible web software that converts.',
     name: 'Marcus Vance',
     role: 'Founder & CEO at Verve Labs',
     avatar: 'MV',
   },
   {
     quote:
-      'The attention to detail Ryan brings to every interaction—from subtle keyboard navigation to crisp typography—sets him apart as a world-class creator.',
+      'The attention to detail Idris brings to every interaction—from subtle keyboard navigation to crisp typography—sets him apart as a world-class creator.',
     name: 'Sophia Chen',
     role: 'Head of Design at Finlytic Global',
     avatar: 'SC',

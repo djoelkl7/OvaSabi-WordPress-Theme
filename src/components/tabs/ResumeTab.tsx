@@ -10,6 +10,17 @@ interface ResumeTabProps {
 export const ResumeTab: React.FC<ResumeTabProps> = ({ profile, themeColor }) => {
   const activeColor = colorThemes.find(c => c.id === themeColor)?.primary || '#10b981';
 
+  const half = Math.ceil((profile.skills?.length || 0) / 2);
+  const codingSkillsToUse =
+    profile.codingSkills && profile.codingSkills.length > 0
+      ? profile.codingSkills
+      : (profile.skills?.slice(0, half) || []);
+
+  const designSkillsToUse =
+    profile.designSkills && profile.designSkills.length > 0
+      ? profile.designSkills
+      : (profile.skills?.slice(half) || []);
+
   return (
     <div className="space-y-12">
       {/* 1. Experience & Education Timelines Split */}
@@ -114,7 +125,7 @@ export const ResumeTab: React.FC<ResumeTabProps> = ({ profile, themeColor }) => 
             <h3 className="text-sm font-bold tracking-wide uppercase text-slate-500 dark:text-slate-400">
               Engineering & Code
             </h3>
-            {profile.codingSkills.map((skill, i) => (
+            {codingSkillsToUse.map((skill, i) => (
               <div key={i} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-slate-800 dark:text-slate-200">{skill.name}</span>
@@ -140,7 +151,7 @@ export const ResumeTab: React.FC<ResumeTabProps> = ({ profile, themeColor }) => 
             <h3 className="text-sm font-bold tracking-wide uppercase text-slate-500 dark:text-slate-400">
               Design & Product Architecture
             </h3>
-            {profile.designSkills.map((skill, i) => (
+            {designSkillsToUse.map((skill, i) => (
               <div key={i} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-slate-800 dark:text-slate-200">{skill.name}</span>

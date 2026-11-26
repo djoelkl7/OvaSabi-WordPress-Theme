@@ -17,24 +17,43 @@ import { PrintCVModal } from './components/modals/PrintCVModal';
 import { ThemeInfoModal } from './components/modals/ThemeInfoModal';
 import {
   ProfileData,
-  initialProfileData,
+  AppLanguage,
+  localizedProfiles,
   ProjectItem,
   BlogPost,
   colorThemes,
 } from './data/profileData';
 
-export default function App() {
-  const [profile, setProfile] = useState<ProfileData>(() => {
-    const saved = localStorage.getItem('ryancv_profile');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return initialProfileData;
+function loadProfileForLanguage(lang: AppLanguage): ProfileData {
+  const fallback = localizedProfiles[lang];
+  const saved = localStorage.getItem(`ryancv_profile_${lang}`) || (lang === 'en' ? localStorage.getItem('ryancv_profile') : null);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed.fullName === 'Ryan Davis' || parsed.fullName === 'OvaSabi') {
+        return fallback;
       }
+      return {
+        ...fallback,
+        ...parsed,
+        skills: parsed.skills && parsed.skills.length > 0 ? parsed.skills : fallback.skills,
+      };
+    } catch {
+      return fallback;
     }
-    return initialProfileData;
+  }
+  return fallback;
+}
+
+export default function App() {
+  const [language, setLanguage] = useState<AppLanguage>(() => {
+    const saved = localStorage.getItem('ryancv_lang');
+    return saved === 'fr' ? 'fr' : 'en';
   });
+
+  const [profile, setProfile] = useState<ProfileData>(() => loadProfileForLanguage(
+    localStorage.getItem('ryancv_lang') === 'fr' ? 'fr' : 'en'
+  ));
 
   const [themeColor, setThemeColor] = useState<string>(() => {
     return localStorage.getItem('ryancv_accent') || 'emerald';
@@ -81,15 +100,29 @@ export default function App() {
     localStorage.setItem('ryancv_bg', backgroundStyle);
   }, [backgroundStyle]);
 
-  // Save profile updates
+  // Toggle language and update profile state
+  const handleToggleLanguage = (newLang: AppLanguage) => {
+    setLanguage(newLang);
+    localStorage.setItem('ryancv_lang', newLang);
+    setProfile(loadProfileForLanguage(newLang));
+  };
+
+  // Save profile updates for active language
   const handleSaveProfile = (updated: ProfileData) => {
     setProfile(updated);
-    localStorage.setItem('ryancv_profile', JSON.stringify(updated));
+    localStorage.setItem(`ryancv_profile_${language}`, JSON.stringify(updated));
+    if (language === 'en') {
+      localStorage.setItem('ryancv_profile', JSON.stringify(updated));
+    }
   };
 
   const handleResetProfile = () => {
-    setProfile(initialProfileData);
-    localStorage.removeItem('ryancv_profile');
+    const defaults = localizedProfiles[language];
+    setProfile(defaults);
+    localStorage.removeItem(`ryancv_profile_${language}`);
+    if (language === 'en') {
+      localStorage.removeItem('ryancv_profile');
+    }
   };
 
   const handleSelectPlan = (planName: string, price: string) => {
@@ -100,7 +133,7 @@ export default function App() {
   const activeColor = colorThemes.find(c => c.id === themeColor)?.primary || '#10b981';
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300 relative selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300 relative selection:bg-emerald-500 selection:text-white">
       {/* Interactive Background Canvas (Triangles / Particles / Stars / Gradient) */}
       <BackgroundCanvas
         style={backgroundStyle}
@@ -116,14 +149,16 @@ export default function App() {
         setIsDark={setIsDark}
         backgroundStyle={backgroundStyle}
         setBackgroundStyle={setBackgroundStyle}
+        language={language}
+        onToggleLanguage={handleToggleLanguage}
         onOpenEditProfile={() => setIsEditProfileOpen(true)}
         onOpenPrintCV={() => setIsPrintCVOpen(true)}
         onOpenThemeInfo={() => setIsThemeInfoOpen(true)}
       />
 
       {/* Main Centered Content Canvas */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 z-10">
-        <div className="flex flex-col lg:flex-row items-start gap-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-10 z-10">
+        <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-8">
           {/* Left Column: Fixed / Floating Profile vCard */}
           <ProfileCard
             profile={profile}
@@ -136,21 +171,23 @@ export default function App() {
           />
 
           {/* Right Column: Tabbed Content Container */}
-          <div className="flex-1 w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xl dark:shadow-2xl overflow-hidden transition-all duration-300">
+          <div className="flex-1 min-w-0 w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xl dark:shadow-2xl overflow-hidden transition-all duration-300">
             {/* Tab Navigation Bar */}
             <NavigationTabs
               activeTab={activeTab}
               setActiveTab={setActiveTab}
               themeColor={themeColor}
+              language={language}
             />
 
             {/* Tab Content Body with Smooth Fade */}
-            <div className="p-6 sm:p-8 lg:p-10 transition-opacity duration-200">
+            <div className="p-4 sm:p-8 lg:p-10 transition-opacity duration-200">
               {activeTab === 'about' && (
                 <AboutTab
                   profile={profile}
                   themeColor={themeColor}
                   onSelectPlan={handleSelectPlan}
+                  onOpenSettings={() => setIsEditProfileOpen(true)}
                 />
               )}
               {activeTab === 'resume' && (
@@ -188,7 +225,7 @@ export default function App() {
           <div>
             © {new Date().getFullYear()} {profile.fullName}. All rights reserved.
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => setActiveTab('docs')}
               className="text-slate-600 dark:text-slate-300 hover:underline"
@@ -209,7 +246,7 @@ export default function App() {
               rel="noopener noreferrer"
               className="font-semibold text-slate-700 dark:text-slate-300 hover:underline"
             >
-              OvaSabi CV WordPress Theme
+              Idris O.Ahmed CV
             </a>
           </div>
         </div>

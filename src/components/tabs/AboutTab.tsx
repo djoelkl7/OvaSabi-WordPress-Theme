@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
-import { Code, Layout, Smartphone, Cloud, Check, ChevronLeft, ChevronRight, Award, FolderCheck, Users, Clock } from 'lucide-react';
-import { ProfileData, sampleTestimonials, colorThemes } from '../../data/profileData';
+import { Code, Layout, Smartphone, Cloud, Check, ChevronLeft, ChevronRight, Award, FolderCheck, Users, Clock, Sliders, Zap } from 'lucide-react';
+import { ProfileData, sampleTestimonials, colorThemes, getSkillLevel } from '../../data/profileData';
 
 interface AboutTabProps {
   profile: ProfileData;
   themeColor: string;
   onSelectPlan: (planName: string, price: string) => void;
+  onOpenSettings?: () => void;
 }
 
-export const AboutTab: React.FC<AboutTabProps> = ({ profile, themeColor, onSelectPlan }) => {
+export const AboutTab: React.FC<AboutTabProps> = ({ profile, themeColor, onSelectPlan, onOpenSettings }) => {
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const activeColor = colorThemes.find(c => c.id === themeColor)?.primary || '#10b981';
+
+  // Skills to display (prefer unified profile.skills, fallback to codingSkills + designSkills)
+  const displaySkills =
+    profile.skills && profile.skills.length > 0
+      ? profile.skills
+      : [...profile.codingSkills, ...profile.designSkills];
 
   const services = [
     {
@@ -164,7 +171,70 @@ export const AboutTab: React.FC<AboutTabProps> = ({ profile, themeColor, onSelec
         </div>
       </div>
 
-      {/* 4. Pricing Plans */}
+      {/* 4. Visual Skills & Proficiency Levels */}
+      <div>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3 flex-1">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <Zap className="w-5 h-5" style={{ color: activeColor }} />
+              <span>Core Skills & Proficiency</span>
+            </h2>
+            <div className="h-0.5 flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
+          {onOpenSettings && (
+            <button
+              onClick={onOpenSettings}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors whitespace-nowrap shadow-sm"
+              title="Edit skills and proficiency levels in profile settings"
+            >
+              <Sliders className="w-3.5 h-3.5" style={{ color: activeColor }} />
+              <span>Adjust Levels</span>
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {displaySkills.map((skill, idx) => {
+            const levelLabel = skill.level || getSkillLevel(skill.percentage);
+            return (
+              <div
+                key={idx}
+                className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm"
+              >
+                <div className="flex items-center justify-between text-xs font-semibold mb-2">
+                  <span className="text-slate-900 dark:text-white truncate max-w-[200px]">
+                    {skill.name}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+                      {levelLabel}
+                    </span>
+                    <span
+                      className="font-mono tabular-nums font-bold"
+                      style={{ color: activeColor }}
+                    >
+                      {skill.percentage}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* Animated Progress Bar */}
+                <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-700 ease-out"
+                    style={{
+                      width: `${skill.percentage}%`,
+                      backgroundColor: activeColor,
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 5. Pricing Plans */}
       <div>
         <div className="flex items-center gap-3 mb-6">
           <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">

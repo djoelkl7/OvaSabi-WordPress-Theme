@@ -18,14 +18,12 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({
   const activeColor = colorThemes.find(c => c.id === themeColor)?.primary || '#10b981';
 
   const highlights = [
-    'Authentic vCard double-card layout with left profile card and tabbed content canvas',
-    'Dark Mode & Light Mode with seamless theme transition',
-    'Dynamic accent color customizer with 6 curated palette presets',
-    'Live profile customizer to personalize name, roles, bio, and contacts',
-    'Filterable portfolio gallery with deep-dive case study modal view',
-    'Interactive skill meters with animated percentage indicators',
-    'Timelines for professional experience and academic education',
-    'Pricing cards, client testimonials slider, and working contact form',
+    'Responsive mobile & desktop vCard double-card layout with sticky desktop sidebar',
+    'Bilingual EN / FR language switcher in the header that updates profile state',
+    'Instant QR Code generator & vCard (.vcf) contact download',
+    'Multi-tab CV editor (Profile, Experience, Education, Skills & JSON backup)',
+    'Dark Mode & Light Mode with 6 accent color presets and interactive canvas backgrounds',
+    'Filterable portfolio gallery with case study modal, GitHub Hub, and Docs Q&A',
     'Clean executive printable CV export ready for PDF generation',
   ];
 
@@ -45,11 +43,11 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({
             className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white shadow-sm text-sm"
             style={{ backgroundColor: activeColor }}
           >
-            O
+            I
           </span>
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              OvaSabi CV WordPress Theme
+              Idris O.Ahmed CV
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Modern CV, Resume & vCard Portfolio
@@ -58,7 +56,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({
         </div>
 
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 mt-4 mb-6">
-          OvaSabi CV is an award-winning, globally acclaimed CV, Resume, and vCard WordPress theme crafted for developers, designers, architects, freelancers, and creative technologists.
+          Idris O.Ahmed CV is a responsive CV, Resume, and vCard portfolio platform crafted for engineers, designers, and creative technologists with live editing, bilingual support, and instant vCard sharing.
         </p>
 
         {/* Feature Highlights List */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Send, Github, Linkedin, Twitter, Dribbble, MapPin, Mail, Phone, Calendar, Briefcase } from 'lucide-react';
+import { Download, Send, Github, Linkedin, Twitter, Dribbble, MapPin, Mail, Phone, Calendar, Briefcase, QrCode } from 'lucide-react';
 import { ProfileData, colorThemes } from '../data/profileData';
+import { QRCodeModal } from './modals/QRCodeModal';
 
 interface ProfileCardProps {
   profile: ProfileData;
@@ -18,12 +19,21 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showQRModal, setShowQRModal] = useState(false);
 
   const activeColor = colorThemes.find(c => c.id === themeColor)?.primary || '#10b981';
 
+  // Reset typewriter when roles array changes (e.g. language toggle or profile edit)
+  useEffect(() => {
+    setDisplayedText('');
+    setIsDeleting(false);
+    setRoleIndex(0);
+  }, [profile.roles]);
+
   // Typewriter effect for roles
   useEffect(() => {
-    const currentRole = profile.roles[roleIndex % profile.roles.length];
+    const roles = profile.roles.length > 0 ? profile.roles : ['Developer'];
+    const currentRole = roles[roleIndex % roles.length];
     const typingSpeed = isDeleting ? 40 : 80;
 
     const timer = setTimeout(() => {
@@ -48,7 +58,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
   }, [displayedText, isDeleting, roleIndex, profile.roles]);
 
   return (
-    <div className="w-full lg:w-[380px] shrink-0 bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-xl dark:shadow-2xl transition-all duration-300">
+    <div className="w-full lg:w-[350px] xl:w-[380px] lg:sticky lg:top-24 shrink-0 bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-xl dark:shadow-2xl transition-all duration-300">
       {/* Banner Cover Image with Gradient Scrim */}
       <div className="relative h-44 w-full overflow-hidden bg-slate-800">
         <img
@@ -58,6 +68,16 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           className="w-full h-full object-cover opacity-90 transition-transform duration-700 hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+
+        {/* vCard QR Code Trigger Button */}
+        <button
+          onClick={() => setShowQRModal(true)}
+          className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md text-xs font-semibold shadow-md transition-all hover:scale-105"
+          title="Scan QR Code to Download vCard (.vcf)"
+        >
+          <QrCode className="w-3.5 h-3.5 text-emerald-400" style={{ color: activeColor }} />
+          <span>vCard QR</span>
+        </button>
       </div>
 
       {/* Avatar Container with Overlap */}
@@ -153,7 +173,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Briefcase className="w-3.5 h-3.5" /> Freelance
             </span>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">Available</span>
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-right">{profile.freelanceStatus}</span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800/60">
             <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -171,7 +191,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           </div>
         </div>
 
-        {/* Dual Action Buttons at Base of vCard */}
+        {/* Action Buttons at Base of vCard */}
         <div className="grid grid-cols-2 gap-2 mt-6">
           <button
             onClick={onDownloadCV}
@@ -189,7 +209,24 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             <span>CONTACT ME</span>
           </button>
         </div>
+
+        {/* Dedicated QR Code Contact Card Action */}
+        <button
+          onClick={() => setShowQRModal(true)}
+          className="w-full mt-2.5 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors"
+        >
+          <QrCode className="w-4 h-4" style={{ color: activeColor }} />
+          <span>vCard QR Code (.vcf)</span>
+        </button>
       </div>
+
+      {/* QR Code Modal */}
+      <QRCodeModal
+        isOpen={showQRModal}
+        profile={profile}
+        themeColor={themeColor}
+        onClose={() => setShowQRModal(false)}
+      />
     </div>
   );
 };
